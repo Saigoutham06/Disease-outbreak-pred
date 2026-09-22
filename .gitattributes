@@ -1,0 +1,44 @@
+# Set default behavior to automatically handle line endings (normalize to LF)
+* text=auto eol=lf
+
+# Source code and documentation
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.csv text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+# Scripts
+*.sh text eol=lf
+*.bash text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary formats (prevent line-ending conversion and binary diff issues)
+*.docx binary
+*.doc binary
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.joblib binary
+*.pkl binary
+*.pickle binary
+*.parquet binary
+*.h5 binary
+*.zip binary
+*.tar.gz binary
+
+# Media
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg text eol=lf
