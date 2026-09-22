@@ -9,6 +9,7 @@ from ui.components import (
     render_hero_banner,
     render_metric_card,
     render_source_badge,
+    render_empty_state,
     render_academic_disclaimer
 )
 from ui.theme import (
@@ -53,7 +54,7 @@ def render_overview_view():
 
     # Primary Time Series Chart
     st.subheader("Disease Occurrence Trend Over Time")
-    if analysis.time_series:
+    if analysis.time_series and len(analysis.time_series) > 0:
         ts_df = pd.DataFrame([p.model_dump() for p in analysis.time_series])
         ts_df["date"] = pd.to_datetime(ts_df["date"])
 
@@ -77,13 +78,13 @@ def render_overview_view():
         )
         st.plotly_chart(fig, use_container_width=True)
     else:
-        st.info("No time series observations available in the active dataset.")
+        render_empty_state("No Time Series Observations", "The active dataset contains zero chronological case records.")
 
     # Location Breakdown & Correlation Summary
     col_l1, col_l2 = st.columns([1, 1])
     with col_l1:
         st.subheader("Regional Case Distribution")
-        if analysis.location_summaries:
+        if analysis.location_summaries and len(analysis.location_summaries) > 0:
             loc_df = pd.DataFrame([l.model_dump() for l in analysis.location_summaries])
             bar_fig = px.bar(
                 loc_df,
@@ -100,10 +101,12 @@ def render_overview_view():
                 coloraxis_showscale=False
             )
             st.plotly_chart(bar_fig, use_container_width=True)
+        else:
+            render_empty_state("No Regional Locations", "No administrative location records available.")
 
     with col_l2:
         st.subheader("Environmental Association")
-        if analysis.environmental_correlations:
+        if analysis.environmental_correlations and len(analysis.environmental_correlations) > 0:
             corr_df = pd.DataFrame([c.model_dump() for c in analysis.environmental_correlations])
             corr_df["variable"] = corr_df["variable"].str.title()
             corr_fig = px.bar(
@@ -123,5 +126,7 @@ def render_overview_view():
                 xaxis=dict(range=[-1, 1])
             )
             st.plotly_chart(corr_fig, use_container_width=True)
+        else:
+            render_empty_state("No Environmental Covariates", "No meteorological correlation metrics available.")
 
     render_academic_disclaimer()

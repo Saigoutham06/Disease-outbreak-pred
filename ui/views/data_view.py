@@ -2,8 +2,8 @@
 
 import streamlit as st
 import pandas as pd
-from ui.client import ui_client
-from ui.components import render_source_badge, render_metric_card, render_academic_disclaimer
+from ui.client import ui_client, ApiContractError, ApiUnavailableError
+from ui.components import render_source_badge, render_metric_card, render_empty_state, render_academic_disclaimer
 from src.gateway.contracts import SourceType
 
 
@@ -30,18 +30,26 @@ def render_data_view():
     with col_u2:
         st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
         if st.button("Reset to Project Baseline", use_container_width=True):
-            ui_client.clear_dataset()
-            st.success("Reset to project baseline mock data.")
-            st.rerun()
+            with st.spinner("Resetting to project baseline..."):
+                try:
+                    ui_client.clear_dataset()
+                    st.success("Reset to project baseline mock data.")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Reset failed: {str(e)}")
 
     if uploaded_file is not None:
         if st.button("Process & Activate Dataset", use_container_width=True):
-            with st.spinner("Ingesting, profiling, and retraining models on uploaded dataset..."):
+            with st.spinner("Uploading to gateway, profiling, adapting schema, and retraining models..."):
                 try:
                     bytes_data = uploaded_file.read()
                     new_ctx = ui_client.upload_dataset(bytes_data, filename=uploaded_file.name)
                     st.success(f"Successfully activated dynamic dataset '{new_ctx.dataset_name}' with {new_ctx.row_count} records!")
                     st.rerun()
+                except ApiContractError as e:
+                    st.error(f"Incompatible Dataset Rejected: {str(e)}")
+                except ApiUnavailableError as e:
+                    st.error(f"Gateway Offline: {str(e)}")
                 except Exception as e:
                     st.error(f"Dataset activation failed: {str(e)}")
 
@@ -55,7 +63,8 @@ def render_data_view():
     with m_col2:
         render_metric_card("Column Count", f"{context.column_count}", "Attributes monitored")
     with m_col3:
-        render_metric_card("Locations", f"{context.location_count}", ", ".join(context.locations_list[:2]) + "...")
+        loc_str = ", ".join(context.locations_list[:2]) + "..." if context.locations_list else "None"
+        render_metric_card("Locations", f"{context.location_count}", loc_str)
     with m_col4:
         render_metric_card("Data Quality Status", context.data_quality_status, "Validation health check")
 
