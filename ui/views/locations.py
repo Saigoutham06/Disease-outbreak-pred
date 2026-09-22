@@ -1,24 +1,35 @@
-"""Locations view: Geographic distribution and regional case analysis."""
+"""Geographic Risk view: Mission-control spatial outbreak intensity mapping."""
 
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 from ui.client import ui_client
-from ui.components import render_source_badge, render_empty_state, render_academic_disclaimer
-from ui.theme import COLOR_ANALYTICS_BLUE, COLOR_DEEP_NAVY, COLOR_LIME_ACCENT
+from ui.components import render_empty_state, render_academic_disclaimer
+from ui.theme import (
+    COLOR_BG_PANEL,
+    COLOR_TEXT_PRIMARY,
+    COLOR_TEXT_SECONDARY,
+    COLOR_TEXT_MUTED,
+    COLOR_BORDER,
+    COLOR_ACCENT,
+    STATUS_ALERT,
+    STATUS_WARNING
+)
 
 
 def render_locations_view():
     analysis = ui_client.get_analysis()
     ctx = analysis.context
 
-    col_h1, col_h2 = st.columns([3, 1])
-    with col_h1:
-        st.title("Geographical Distribution")
-    with col_h2:
-        render_source_badge(ctx)
-
-    st.markdown("Geographic distribution of observed cases across monitored administrative areas.")
+    st.markdown(
+        f"""
+        <div style="margin-bottom: 16px;">
+            <div style="font-size: 22px; font-weight: 700; color: {COLOR_TEXT_PRIMARY};">Geographic Risk Console</div>
+            <div style="font-size: 13px; color: {COLOR_TEXT_SECONDARY};">Spatial concentration of disease occurrence and regional vulnerability.</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     if not analysis.location_summaries or len(analysis.location_summaries) == 0:
         render_empty_state("No Location Records Available", "The active dataset contains zero geographic or district summaries.")
@@ -37,6 +48,8 @@ def render_locations_view():
     if has_coords:
         valid_map_df = loc_df.dropna(subset=["latitude", "longitude"]).copy()
         if len(valid_map_df) > 0:
+            st.markdown("<div style='font-size: 13px; font-weight: 600; color: #F3F7FA; margin-bottom: 6px;'>Spatial Outbreak Intensity Map</div>", unsafe_allow_html=True)
+            
             fig = px.scatter_geo(
                 valid_map_df,
                 lat="latitude",
@@ -44,9 +57,8 @@ def render_locations_view():
                 hover_name="location",
                 size="total_cases",
                 color="total_cases",
-                color_continuous_scale=[[0, COLOR_ANALYTICS_BLUE], [1, COLOR_LIME_ACCENT]],
+                color_continuous_scale=[[0, "rgba(84, 230, 193, 0.4)"], [0.5, "#F4B942"], [1, STATUS_ALERT]],
                 projection="natural earth",
-                title="Spatial Outbreak Intensity",
                 labels={"total_cases": "Total Cases"}
             )
             lat_center = valid_map_df["latitude"].mean()
@@ -56,24 +68,30 @@ def render_locations_view():
                 projection_scale=15,
                 showcountries=True,
                 showland=True,
-                landcolor="#F8FAFC",
-                countrycolor="#CBD5E1"
+                landcolor="#131C25",
+                countrycolor="rgba(255,255,255,0.15)",
+                oceancolor="#0A0F14",
+                showocean=True,
+                bgcolor="#0A0F14"
             )
             fig.update_layout(
-                template="plotly_white",
+                template="plotly_dark",
+                paper_bgcolor=COLOR_BG_PANEL,
+                plot_bgcolor=COLOR_BG_PANEL,
                 height=440,
-                margin=dict(l=10, r=10, t=30, b=10)
+                margin=dict(l=10, r=10, t=10, b=10),
+                font=dict(family="Inter, sans-serif", color=COLOR_TEXT_SECONDARY)
             )
             st.plotly_chart(fig, use_container_width=True)
         else:
-            st.info("ℹ️ Coordinate data exists but contained only null values. Displaying tabular summary.")
+            st.info("ℹ️ Coordinate attributes exist but contained only null values. Displaying tabular summary.")
     else:
-        st.info("ℹ️ No geographic coordinates (latitude/longitude) present in active dataset. Displaying tabular summary.")
+        st.info("ℹ️ No geographic coordinates (latitude/longitude) present in active dataset. Displaying tabular regional summary.")
 
     # Location Breakdown Table
-    st.subheader("Regional Summary Statistics")
+    st.markdown("<div style='font-size: 13px; font-weight: 600; color: #F3F7FA; margin-top: 14px; margin-bottom: 6px;'>Regional Summary Telemetry</div>", unsafe_allow_html=True)
     display_df = loc_df.copy()
-    display_df.columns = ["Location", "Total Cases", "Avg Cases / Day", "Peak Single Day", "Latitude", "Longitude"]
+    display_df.columns = ["District / Region", "Cumulative Cases", "Daily Mean", "Peak Single Day", "Latitude", "Longitude"]
     st.dataframe(display_df, use_container_width=True, hide_index=True)
 
     render_academic_disclaimer()

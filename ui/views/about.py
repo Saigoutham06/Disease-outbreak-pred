@@ -1,35 +1,62 @@
-"""About view: Project scope, architecture summary, and academic disclaimers."""
+"""About view: Project intent, architecture summary, and academic disclaimers."""
 
 import streamlit as st
 from ui.components import render_academic_disclaimer
-from ui.theme import COLOR_ANALYTICS_BLUE, COLOR_DEEP_NAVY, COLOR_LIME_ACCENT
+from ui.theme import (
+    COLOR_BG_PANEL,
+    COLOR_TEXT_PRIMARY,
+    COLOR_TEXT_SECONDARY,
+    COLOR_TEXT_MUTED,
+    COLOR_BORDER,
+    COLOR_ACCENT
+)
 
 
 def render_about_view():
-    st.title("About Smart Disease Outbreak Prediction")
-    st.markdown("Academic predictive analytics prototype combining epidemiology indicators, climatic features, and machine learning.")
+    st.markdown(
+        f"""
+        <div style="margin-bottom: 16px;">
+            <div style="font-size: 22px; font-weight: 700; color: {COLOR_TEXT_PRIMARY};">About the Epidemiological Intelligence Console</div>
+            <div style="font-size: 13px; color: {COLOR_TEXT_SECONDARY};">Academic research prototype combining machine learning, meteorological covariates, and dynamic dataset adaptation.</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     st.markdown(
-        """
-        ### 1. Project Intent
-        The Smart Disease Outbreak Prediction & Monitoring System is an academic research and demonstration prototype developed as a B.Tech Data Science project. 
-        It integrates historical disease case occurrence, meteorologic variables (temperature, precipitation, relative humidity), and spatial attributes to:
-        - Ingest and validate heterogeneous tabular datasets (.csv, .xlsx).
-        - Explore chronological disease incidence trends and environmental correlations.
-        - Train and compare regression models (Linear Regression vs Random Forest Regressor).
-        - Serve model inference and risk tier classifications through a dynamic API gateway.
-        - Present analytical findings via an Aeon-inspired, high-contrast user interface.
+        f"""
+        <div class="console-panel">
+            <h3 style="color: {COLOR_ACCENT}; font-size: 16px; margin-top: 0;">1. System Objective</h3>
+            <p style="font-size: 13px; line-height: 1.6; color: {COLOR_TEXT_SECONDARY};">
+                The Smart Disease Outbreak Prediction & Monitoring System (SMOP) is an academic predictive analytics prototype 
+                engineered to monitor, profile, and predict regional disease outbreaks. Developed as a B.Tech Data Science project,
+                it fuses historical disease case reporting with meteorological covariates (temperature, precipitation, humidity).
+            </p>
 
-        ### 2. Architecture & Design Principles
-        - **Dynamic Data First:** When a user uploads a valid dataset, the system routes data strictly through the dynamic pipeline. Mock fixtures are isolated and never override user data.
-        - **Aeon-Inspired Design:** Employs high-contrast typography, deep navy and ink backgrounds, generous whitespace, and a restrained lime accent (`#A0E312`) for focused analytical readability.
-        - **Zero Production Fabrication:** Every displayed KPI, chart curve, and model evaluation metric is computed directly from the active runtime dataset.
+            <h3 style="color: {COLOR_ACCENT}; font-size: 16px; margin-top: 20px;">2. V2 Dynamic Dataset Adaptation Engine</h3>
+            <p style="font-size: 13px; line-height: 1.6; color: {COLOR_TEXT_SECONDARY};">
+                V2 introduces a robust schema profiling, 8-tier deterministic semantic mapping, and unit normalization pipeline.
+                Heterogeneous user CSV/XLSX datasets with arbitrary column names and units (e.g. °F vs °C, in vs mm) are safely mapped
+                into canonical feature representations without guessing or LLM hallucinations, ensuring 100% train/inference parity.
+            </p>
 
-        ### 3. Limitations & Academic Disclaimer
-        - **Not a Diagnostic Tool:** This software is not intended for medical diagnosis, clinical prognosis, or public health policymaking.
-        - **Correlation != Causation:** Observed associations between meteorological variables and disease incidence do not constitute clinical or epidemiological causation.
-        - **Data Quality Dependency:** Model performance is fundamentally bounded by the accuracy, geographic resolution, and completeness of the ingested historical records.
-        """
+            <h3 style="color: {COLOR_ACCENT}; font-size: 16px; margin-top: 20px;">3. Architecture & Invariants</h3>
+            <ul style="font-size: 13px; line-height: 1.6; color: {COLOR_TEXT_SECONDARY};">
+                <li><strong>Dynamic Precedence:</strong> Valid user datasets strictly override baseline mock data.</li>
+                <li><strong>Zero Fabrication:</strong> Missing target features fail with explicit diagnostics rather than silent mock fallback.</li>
+                <li><strong>Source Immutability:</strong> Original user files remain untouched; all transformations produce derived in-memory representations.</li>
+                <li><strong>Frontend Presentation Layer:</strong> Streamlit strictly consumes normalized gateway contracts from FastAPI without duplicating analytical or ML logic.</li>
+            </ul>
+
+            <h3 style="color: {COLOR_ACCENT}; font-size: 16px; margin-top: 20px;">4. Limitations & Scope</h3>
+            <p style="font-size: 13px; line-height: 1.6; color: {COLOR_TEXT_SECONDARY};">
+                This system is an academic simulation and research demonstration prototype. It does not provide medical diagnoses,
+                clinical triage, or official public-health emergency alerts. Correlation between climatic variables and outbreak incidence
+                does not establish clinical causation.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     render_academic_disclaimer()

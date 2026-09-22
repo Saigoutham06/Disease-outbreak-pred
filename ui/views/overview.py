@@ -1,4 +1,4 @@
-"""Overview view: Executive analytics snapshot, KPIs, trend chart, and geographic preview."""
+"""Overview view: Mission-control epidemiological intelligence console."""
 
 import streamlit as st
 import pandas as pd
@@ -6,18 +6,25 @@ import plotly.express as px
 import plotly.graph_objects as go
 from ui.client import ui_client
 from ui.components import (
-    render_hero_banner,
-    render_metric_card,
-    render_source_badge,
+    render_primary_outbreak_signal,
+    render_metric_cell,
     render_empty_state,
     render_academic_disclaimer
 )
 from ui.theme import (
-    COLOR_INK_BLACK,
-    COLOR_DEEP_NAVY,
-    COLOR_ANALYTICS_BLUE,
-    COLOR_SOFT_BLUE,
-    COLOR_LIME_ACCENT
+    COLOR_BG_PRIMARY,
+    COLOR_BG_WORKSPACE,
+    COLOR_BG_PANEL,
+    COLOR_BG_ELEVATED,
+    COLOR_TEXT_PRIMARY,
+    COLOR_TEXT_SECONDARY,
+    COLOR_TEXT_MUTED,
+    COLOR_BORDER,
+    COLOR_ACCENT,
+    STATUS_HEALTHY,
+    STATUS_WARNING,
+    STATUS_ALERT,
+    STATUS_INFO
 )
 
 
@@ -25,65 +32,49 @@ def render_overview_view():
     analysis = ui_client.get_analysis()
     ctx = analysis.context
     kpis = analysis.kpis
+    model_info = ui_client.get_model_info()
 
-    # Top Source Badge & Header
-    col_t1, col_t2 = st.columns([3, 1])
-    with col_t1:
-        st.caption(f"Active Provider: {ctx.source_label}")
-    with col_t2:
-        render_source_badge(ctx)
+    # Primary Outbreak Signal Anchor (Section 13)
+    render_primary_outbreak_signal(kpis, ctx, model_info.best_algorithm)
 
-    render_hero_banner(
-        title="Disease Surveillance & Outbreak Outlook",
-        subtitle=f"Monitoring {kpis.locations_count} locations across a {kpis.time_span_days}-day temporal window. Dynamic analytical insights powered by scikit-learn.",
-        highlight=f"Peak: {kpis.max_cases_single_day} cases on {kpis.peak_date or 'N/A'} in {kpis.peak_location or 'N/A'}"
-    )
+    # Connected Analytical Canvas (Section 12)
+    st.markdown("<div style='font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #98A7B5; margin-bottom: 8px;'>Temporal & Regional Signal Surveillance</div>", unsafe_allow_html=True)
+    
+    col_chart, col_loc = st.columns([1.6, 1.0])
+    
+    with col_chart:
+        st.markdown("<div style='font-size: 13px; font-weight: 600; color: #F3F7FA; margin-bottom: 4px;'>Incidence Trajectory</div>", unsafe_allow_html=True)
+        if analysis.time_series and len(analysis.time_series) > 0:
+            ts_df = pd.DataFrame([p.model_dump() for p in analysis.time_series])
+            ts_df["date"] = pd.to_datetime(ts_df["date"])
 
-    # KPI Cards Row
-    kpi_col1, kpi_col2, kpi_col3, kpi_col4 = st.columns(4)
-    with kpi_col1:
-        render_metric_card("Total Observed Cases", f"{kpis.total_cases:,}", "Historical observation total")
-    with kpi_col2:
-        render_metric_card("Daily Case Average", f"{kpis.average_cases:.1f}", "Mean cases per reporting day")
-    with kpi_col3:
-        render_metric_card("Mean Temperature", f"{kpis.average_temperature:.1f} °C", f"Rainfall: {kpis.average_rainfall:.1f} mm")
-    with kpi_col4:
-        render_metric_card("Locations Monitored", f"{kpis.locations_count}", f"Mean Humidity: {kpis.average_humidity:.1f}%")
+            fig = go.Figure()
+            fig.add_trace(go.Scatter(
+                x=ts_df["date"],
+                y=ts_df["cases"],
+                mode="lines+markers",
+                name="Observed Incidence",
+                line=dict(color=COLOR_ACCENT, width=2.5),
+                marker=dict(size=4, color="#FFFFFF")
+            ))
 
-    st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
+            fig.update_layout(
+                template="plotly_dark",
+                paper_bgcolor=COLOR_BG_PANEL,
+                plot_bgcolor=COLOR_BG_PANEL,
+                margin=dict(l=15, r=15, t=15, b=15),
+                height=320,
+                xaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", title="Date"),
+                yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", title="Cases"),
+                hovermode="x unified",
+                font=dict(family="Inter, sans-serif", color=COLOR_TEXT_SECONDARY)
+            )
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            render_empty_state("No Time Series Data", "Active dataset contains zero chronological observations.")
 
-    # Primary Time Series Chart
-    st.subheader("Disease Occurrence Trend Over Time")
-    if analysis.time_series and len(analysis.time_series) > 0:
-        ts_df = pd.DataFrame([p.model_dump() for p in analysis.time_series])
-        ts_df["date"] = pd.to_datetime(ts_df["date"])
-
-        fig = go.Figure()
-        fig.add_trace(go.Scatter(
-            x=ts_df["date"],
-            y=ts_df["cases"],
-            mode="lines+markers",
-            name="Disease Cases",
-            line=dict(color=COLOR_ANALYTICS_BLUE, width=3),
-            marker=dict(size=5, color=COLOR_DEEP_NAVY)
-        ))
-
-        fig.update_layout(
-            template="plotly_white",
-            margin=dict(l=20, r=20, t=30, b=20),
-            height=340,
-            xaxis=dict(title="Observation Date", showgrid=True, gridcolor="#E2E8F0"),
-            yaxis=dict(title="Total Disease Cases", showgrid=True, gridcolor="#E2E8F0"),
-            hovermode="x unified"
-        )
-        st.plotly_chart(fig, use_container_width=True)
-    else:
-        render_empty_state("No Time Series Observations", "The active dataset contains zero chronological case records.")
-
-    # Location Breakdown & Correlation Summary
-    col_l1, col_l2 = st.columns([1, 1])
-    with col_l1:
-        st.subheader("Regional Case Distribution")
+    with col_loc:
+        st.markdown("<div style='font-size: 13px; font-weight: 600; color: #F3F7FA; margin-bottom: 4px;'>Regional Distribution</div>", unsafe_allow_html=True)
         if analysis.location_summaries and len(analysis.location_summaries) > 0:
             loc_df = pd.DataFrame([l.model_dump() for l in analysis.location_summaries])
             bar_fig = px.bar(
@@ -91,21 +82,31 @@ def render_overview_view():
                 x="location",
                 y="total_cases",
                 color="total_cases",
-                color_continuous_scale=[[0, COLOR_SOFT_BLUE], [1, COLOR_DEEP_NAVY]],
-                labels={"location": "Location", "total_cases": "Total Cases"}
+                color_continuous_scale=[[0, "rgba(84, 230, 193, 0.4)"], [1, COLOR_ACCENT]],
+                labels={"location": "District", "total_cases": "Cases"}
             )
             bar_fig.update_layout(
-                template="plotly_white",
-                height=280,
-                margin=dict(l=10, r=10, t=10, b=10),
-                coloraxis_showscale=False
+                template="plotly_dark",
+                paper_bgcolor=COLOR_BG_PANEL,
+                plot_bgcolor=COLOR_BG_PANEL,
+                height=320,
+                margin=dict(l=10, r=10, t=15, b=10),
+                coloraxis_showscale=False,
+                xaxis=dict(showgrid=False, title=""),
+                yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", title="Total Cases"),
+                font=dict(family="Inter, sans-serif", color=COLOR_TEXT_SECONDARY)
             )
             st.plotly_chart(bar_fig, use_container_width=True)
         else:
-            render_empty_state("No Regional Locations", "No administrative location records available.")
+            render_empty_state("No Location Summaries", "No regional records available.")
 
-    with col_l2:
-        st.subheader("Environmental Association")
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+
+    # Secondary Grid: Environmental Signals & Data Health
+    col_env, col_health = st.columns([1.2, 1.0])
+
+    with col_env:
+        st.markdown("<div style='font-size: 13px; font-weight: 600; color: #F3F7FA; margin-bottom: 4px;'>Environmental Associations (Pearson r)</div>", unsafe_allow_html=True)
         if analysis.environmental_correlations and len(analysis.environmental_correlations) > 0:
             corr_df = pd.DataFrame([c.model_dump() for c in analysis.environmental_correlations])
             corr_df["variable"] = corr_df["variable"].str.title()
@@ -115,18 +116,48 @@ def render_overview_view():
                 y="variable",
                 orientation="h",
                 color="correlation_with_cases",
-                color_continuous_scale=[[0, "#E2E8F0"], [1, COLOR_LIME_ACCENT]],
-                labels={"correlation_with_cases": "Pearson Correlation (r)", "variable": "Factor"}
+                color_continuous_scale=[[0, "#233342"], [1, COLOR_ACCENT]],
+                labels={"correlation_with_cases": "Correlation", "variable": "Factor"}
             )
             corr_fig.update_layout(
-                template="plotly_white",
-                height=280,
+                template="plotly_dark",
+                paper_bgcolor=COLOR_BG_PANEL,
+                plot_bgcolor=COLOR_BG_PANEL,
+                height=220,
                 margin=dict(l=10, r=10, t=10, b=10),
                 coloraxis_showscale=False,
-                xaxis=dict(range=[-1, 1])
+                xaxis=dict(range=[-1, 1], showgrid=True, gridcolor="rgba(255,255,255,0.06)"),
+                yaxis=dict(showgrid=False, title=""),
+                font=dict(family="Inter, sans-serif", color=COLOR_TEXT_SECONDARY)
             )
             st.plotly_chart(corr_fig, use_container_width=True)
         else:
-            render_empty_state("No Environmental Covariates", "No meteorological correlation metrics available.")
+            render_empty_state("No Covariates", "Meteorological correlation metrics unavailable.")
+
+    with col_health:
+        st.markdown("<div style='font-size: 13px; font-weight: 600; color: #F3F7FA; margin-bottom: 4px;'>Dataset Telemetry</div>", unsafe_allow_html=True)
+        st.markdown(
+            f"""
+            <div class="console-panel" style="padding: 16px 20px;">
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid {COLOR_BORDER}; font-size: 12px;">
+                    <span style="color: {COLOR_TEXT_MUTED};">Health Status</span>
+                    <span style="color: {STATUS_HEALTHY}; font-weight: 700;">● {ctx.data_quality_status}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid {COLOR_BORDER}; font-size: 12px;">
+                    <span style="color: {COLOR_TEXT_MUTED};">Record Count</span>
+                    <span style="color: {COLOR_TEXT_PRIMARY}; font-weight: 600;">{ctx.row_count:,} observations</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid {COLOR_BORDER}; font-size: 12px;">
+                    <span style="color: {COLOR_TEXT_MUTED};">Active Columns</span>
+                    <span style="color: {COLOR_TEXT_PRIMARY}; font-weight: 600;">{ctx.column_count} features</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 12px;">
+                    <span style="color: {COLOR_TEXT_MUTED};">Champion Model</span>
+                    <span style="color: {COLOR_ACCENT}; font-weight: 600;">{model_info.best_algorithm}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     render_academic_disclaimer()
