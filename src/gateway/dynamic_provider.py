@@ -36,9 +36,12 @@ from src.gateway.contracts import (
 )
 
 
+from src.adaptation.pipeline import DatasetAdaptationPipeline
+
+
 class DynamicProvider:
     """
-    Dynamic provider that ingests, cleans, analyzes, and trains models on user-uploaded datasets.
+    Dynamic provider that adapts, ingests, cleans, analyzes, and trains models on user-uploaded datasets.
     """
     def __init__(self, file_content: Union[bytes, BinaryIO], filename: str):
         self.filename = filename
@@ -54,20 +57,21 @@ class DynamicProvider:
         raw_df, meta = load_dataset(file_content, filename=filename)
         self._raw_df = raw_df
 
-        schema_res = detect_and_map_columns(raw_df)
-        if not schema_res.is_valid:
-            raise DataIngestionError(
-                f"Uploaded dataset '{filename}' does not meet required schema. " + "; ".join(schema_res.errors)
-            )
+        # V2 Dynamic Adaptation
+        adapter = DatasetAdaptationPipeline()
+        adaptation_res = adapter.adapt(raw_df, filename=filename)
 
-        std_df = standardize_dataframe(raw_df, schema_res.mapped_columns)
-        clean_df, clean_meta = clean_and_preprocess_data(std_df)
+        if not adaptation_res.is_compatible:
+            error_msgs = "; ".join(adaptation_res.compatibility.diagnostic_messages)
+            raise DataIngestionError(f"Dataset adaptation compatibility check failed: {error_msgs}")
+
+        clean_df, clean_meta = clean_and_preprocess_data(adaptation_res.canonical_df)
         self._clean_df = clean_df
 
         if len(clean_df) < 5:
             raise DataIngestionError(f"Dataset has only {len(clean_df)} valid records after cleaning. Minimum 5 required for analysis.")
 
-        profile = profile_dataset(raw_df)
+        profile = profile_dataset(adaptation_res.canonical_df)
 
         self._context = DatasetContext(
             source_type=SourceType.USER_UPLOAD,
@@ -81,7 +85,9 @@ class DynamicProvider:
             missingness_summary={k: v["missing_pct"] for k, v in profile.column_summaries.items()},
             data_quality_status=profile.data_quality_status,
             quality_notes=profile.quality_notes,
-            fallback_used=False
+            fallback_used=False,
+            adaptation_lineage=adaptation_res.lineage.to_dict(),
+            compatibility_status=adaptation_res.compatibility.status.value
         )
 
         # Train models on uploaded dataset

@@ -71,6 +71,48 @@ def render_data_view():
         )
         st.dataframe(miss_df, use_container_width=True, hide_index=True)
 
+    # V2 Dynamic Adaptation Lineage & Audit
+    if context.adaptation_lineage:
+        lineage = context.adaptation_lineage
+        st.subheader("Dynamic Dataset Adaptation Lineage (V2)")
+        
+        comp = lineage.get("compatibility", {})
+        comp_status = comp.get("status", "UNKNOWN")
+        st.markdown(f"**Feature Compatibility Status:** `{comp_status}`")
+        if comp.get("diagnostic_messages"):
+            for diag in comp["diagnostic_messages"]:
+                st.caption(f"• {diag}")
+
+        with st.expander("🔍 Inspect Semantic Column Mappings & Lineage", expanded=True):
+            col_l1, col_l2 = st.columns(2)
+            with col_l1:
+                st.markdown("**Canonical Column Mappings:**")
+                mappings_dict = lineage.get("mappings", {})
+                if mappings_dict:
+                    map_df = pd.DataFrame(
+                        [{"Canonical Target": k, "Source Column": v} for k, v in mappings_dict.items()]
+                    )
+                    st.dataframe(map_df, use_container_width=True, hide_index=True)
+                else:
+                    st.caption("No semantic mappings recorded.")
+
+            with col_l2:
+                st.markdown("**Transformations & Conversions:**")
+                transforms = lineage.get("transformations", [])
+                if transforms:
+                    for t in transforms:
+                        st.caption(f"✓ {t}")
+                else:
+                    st.caption("No type/unit conversions required.")
+
+            dropped = lineage.get("dropped_columns", {})
+            if dropped:
+                st.markdown("**Ignored / Unmapped Columns:**")
+                drop_df = pd.DataFrame(
+                    [{"Column": col, "Disposition": reason} for col, reason in dropped.items()]
+                )
+                st.dataframe(drop_df, use_container_width=True, hide_index=True)
+
     if context.quality_notes:
         st.subheader("Quality Diagnostics & Observations")
         for note in context.quality_notes:

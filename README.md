@@ -145,7 +145,31 @@ The UI should follow the design direction: high contrast, dark navy/near-black f
 
 The FastAPI layer is a required architectural addition for the user's dynamic-data gateway requirement; it should remain limited to that responsibility and not become an unnecessary service layer.
 
-## Ponytail audit workflow
+## V2 Dynamic Dataset Adaptation Engine
+
+V2 adds an additive adaptation engine between raw dataset ingestion and the validated V1 core engine:
+
+```text
+Raw CSV / XLSX (Source Unaltered)
+       ↓
+Schema Profiler (Types, Nulls, Ranges, Unit Hints)
+       ↓
+Deterministic Semantic Column Mapper (8-Tier Evidence Hierarchy)
+       ↓
+Type & Unit Normalizer (Safe String/Date/Numeric/Unit Conversions)
+       ↓
+V1 Preprocessing & Feature Pipeline
+       ↓
+Model Feature Compatibility Engine (COMPATIBLE | INCOMPLETE | AMBIGUOUS | INVALID)
+       ↓
+V1 ML Inference Engine & Dynamic Gateway
+```
+
+### V2 Guarantees:
+- **Source Immutability:** Uploaded files are never modified in place.
+- **Zero Fabrication:** Missing business fields are never invented; incomplete datasets stop with diagnostics.
+- **No Silent Guessing:** Ambiguous column mappings require confirmation rather than guessing.
+- **Precedence:** Valid dynamic data always takes precedence over mock data; fallback is visible and non-sticky.
 
 Ponytail must be used to initialize an audit/review process at every implementation phase and stop point.
 

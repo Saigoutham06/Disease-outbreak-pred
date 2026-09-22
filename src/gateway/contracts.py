@@ -24,6 +24,8 @@ class DatasetContext(BaseModel):
     quality_notes: List[str] = Field(default_factory=list)
     fallback_used: bool = False
     fallback_reason: Optional[str] = None
+    adaptation_lineage: Optional[Dict[str, Any]] = None
+    compatibility_status: Optional[str] = None
 
 
 class OverviewKPIs(BaseModel):

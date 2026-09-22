@@ -16,17 +16,16 @@ COL_HUMIDITY = "humidity"
 COL_PREVIOUS_CASES = "previous_cases"
 COL_DISEASE_CASES = "disease_cases"
 
-# Recognized aliases for flexible user dataset ingestion
 COLUMN_ALIASES: Dict[str, List[str]] = {
-    COL_DATE: ["date", "timestamp", "record_date", "observation_date", "day", "time"],
-    COL_LOCATION: ["location", "city", "district", "region", "area", "zone", "state"],
+    COL_DATE: ["date", "timestamp", "record_date", "observation_date", "day", "time", "recorded_date"],
+    COL_LOCATION: ["location", "city", "district", "region", "area", "zone", "state", "outbreak_city", "city_name", "district_name"],
     COL_LATITUDE: ["latitude", "lat", "y_coord"],
     COL_LONGITUDE: ["longitude", "lon", "lng", "x_coord"],
-    COL_TEMPERATURE: ["temperature", "temp", "avg_temperature", "temp_c", "temperature_c"],
-    COL_RAINFALL: ["rainfall", "rain", "precipitation", "rainfall_mm", "precip_mm"],
-    COL_HUMIDITY: ["humidity", "relative_humidity", "humidity_percent", "rh"],
-    COL_PREVIOUS_CASES: ["previous_cases", "prev_cases", "lag_cases", "prior_cases", "cases_lag_1"],
-    COL_DISEASE_CASES: ["disease_cases", "cases", "total_cases", "outbreak_cases", "confirmed_cases", "target"]
+    COL_TEMPERATURE: ["temperature", "temp", "avg_temperature", "temp_c", "temperature_c", "daily_temp", "temp_f", "daily_temp_c"],
+    COL_RAINFALL: ["rainfall", "rain", "precipitation", "rainfall_mm", "precip_mm", "precipitation_mm"],
+    COL_HUMIDITY: ["humidity", "relative_humidity", "humidity_percent", "rh", "humidity_pct"],
+    COL_PREVIOUS_CASES: ["previous_cases", "prev_cases", "lag_cases", "prior_cases", "cases_lag_1", "prior_count"],
+    COL_DISEASE_CASES: ["disease_cases", "cases", "total_cases", "outbreak_cases", "confirmed_cases", "target", "infection_count", "infections", "patient_count", "cases_count"]
 }
 
 # Required columns for the minimal core predictive/analytical pipeline
