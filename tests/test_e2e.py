@@ -3,7 +3,7 @@
 import io
 import pytest
 from src.gateway.contracts import SourceType, PredictionRequest
-from ui.client import ui_client
+from src.gateway.client import ui_client
 
 
 @pytest.fixture

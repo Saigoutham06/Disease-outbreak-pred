@@ -22,7 +22,7 @@ import pytest
 import pandas as pd
 from src.gateway.contracts import SourceType, PredictionRequest
 from src.data.loader import DataIngestionError
-from ui.client import ui_client, ApiUnavailableError, ApiContractError
+from src.gateway.client import ui_client, ApiUnavailableError, ApiContractError
 
 
 @pytest.fixture(autouse=True)

@@ -1,5 +1,6 @@
 """Dynamic data provider processing user-supplied CSV and Excel datasets."""
 
+import threading
 from typing import Any, BinaryIO, Dict, Optional, Union
 import numpy as np
 import pandas as pd
@@ -51,6 +52,7 @@ class DynamicProvider:
         self._predictor: Optional[Predictor] = None
         self._context: Optional[DatasetContext] = None
         self._analysis: Optional[AnalysisResponse] = None
+        self._analysis_lock = threading.Lock()
         self._process(file_content, filename)
 
     def _process(self, file_content: Union[bytes, BinaryIO], filename: str) -> None:
@@ -97,8 +99,7 @@ class DynamicProvider:
         self._model_package = train_and_evaluate_models(splits, artifacts)
         self._predictor = Predictor(self._model_package)
 
-        # Build analysis response
-        self._analysis = self._build_analysis_payload(self._clean_df, self._context)
+        # Analysis payload is lazily aggregated in get_analysis() to keep upload critical path fast
 
     def _build_analysis_payload(self, df: pd.DataFrame, context: DatasetContext) -> AnalysisResponse:
         total_cases = int(df[COL_DISEASE_CASES].sum())
@@ -168,13 +169,21 @@ class DynamicProvider:
 
         # Environmental correlations
         corrs = []
+        cases_std = float(df[COL_DISEASE_CASES].std()) if len(df) > 1 else 0.0
         for env_col in [COL_TEMPERATURE, COL_RAINFALL, COL_HUMIDITY]:
             if env_col in df:
-                c_val = float(df[COL_DISEASE_CASES].corr(df[env_col]))
-                if not np.isnan(c_val):
+                env_std = float(df[env_col].std()) if len(df) > 1 else 0.0
+                if cases_std > 0 and env_std > 0:
+                    c_val = float(df[COL_DISEASE_CASES].corr(df[env_col]))
+                    if not np.isnan(c_val):
+                        corrs.append(EnvironmentalCorrelation(
+                            variable=env_col,
+                            correlation_with_cases=round(c_val, 3)
+                        ))
+                else:
                     corrs.append(EnvironmentalCorrelation(
                         variable=env_col,
-                        correlation_with_cases=round(c_val, 3)
+                        correlation_with_cases=0.0
                     ))
 
         return AnalysisResponse(
@@ -189,6 +198,10 @@ class DynamicProvider:
         return self._context
 
     def get_analysis(self) -> AnalysisResponse:
+        if self._analysis is None:
+            with self._analysis_lock:
+                if self._analysis is None and self._clean_df is not None and self._context is not None:
+                    self._analysis = self._build_analysis_payload(self._clean_df, self._context)
         return self._analysis
 
     def get_model_info(self) -> ModelInfoResponse:

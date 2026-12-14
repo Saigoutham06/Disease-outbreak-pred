@@ -1,0 +1,39 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-bg-primary text-text-primary antialiased;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar for analytical tables and panels */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0A0F14;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #17212B;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #233342;
+  }
+}
+
+@layer components {
+  .console-panel {
+    @apply bg-bg-panel border border-border-subtle rounded;
+  }
+  .console-panel-elevated {
+    @apply bg-bg-elevated border border-border-subtle rounded;
+  }
+}

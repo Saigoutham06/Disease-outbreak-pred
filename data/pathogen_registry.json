@@ -1,0 +1,250 @@
+[
+  {
+    "id": "dengue",
+    "name": "Dengue Virus (DENV-1–4)",
+    "family": "Flaviviridae",
+    "class": "Viral",
+    "primary_vector": "Aedes aegypti / Aedes albopictus mosquitoes",
+    "transmission_mode": "Vector-borne (Arboviral)",
+    "incubation_days": {
+      "min": 3,
+      "typical": 5,
+      "max": 10
+    },
+    "serial_interval_days": 16.0,
+    "baseline_r0": {
+      "min": 1.3,
+      "max": 2.5
+    },
+    "secondary_attack_rate_pct": 18.5,
+    "case_fatality_rate_pct": 1.0,
+    "morphology": {
+      "shape": "spherical",
+      "envelope": true,
+      "diameter_nm": 50,
+      "genome": "Positive-sense ssRNA (~11 kb)"
+    },
+    "surveillance_indicators": [
+      "Monsoon / post-monsoon rainfall spikes",
+      "Container breeding mosquito density",
+      "Platelet drop / sudden high fever"
+    ]
+  },
+  {
+    "id": "malaria",
+    "name": "Malaria (Plasmodium falciparum / vivax)",
+    "family": "Plasmodiidae",
+    "class": "Parasitic (Protozoan)",
+    "primary_vector": "Anopheles mosquitoes",
+    "transmission_mode": "Vector-borne",
+    "incubation_days": {
+      "min": 7,
+      "typical": 12,
+      "max": 30
+    },
+    "serial_interval_days": 28.0,
+    "baseline_r0": {
+      "min": 1.5,
+      "max": 4.5
+    },
+    "secondary_attack_rate_pct": 22.0,
+    "case_fatality_rate_pct": 2.5,
+    "morphology": {
+      "shape": "complex_ring",
+      "envelope": false,
+      "diameter_nm": 1500,
+      "genome": "Eukaryotic nuclear genome (14 chromosomes)"
+    },
+    "surveillance_indicators": [
+      "Stagnant agricultural water / high humidity",
+      "Cyclic fevers with rigors",
+      "Peripheral blood smear positivity"
+    ]
+  },
+  {
+    "id": "covid19",
+    "name": "COVID-19 (SARS-CoV-2)",
+    "family": "Coronaviridae",
+    "class": "Viral",
+    "primary_vector": "Human-to-human",
+    "transmission_mode": "Airborne aerosol / respiratory droplets",
+    "incubation_days": {
+      "min": 2,
+      "typical": 5,
+      "max": 14
+    },
+    "serial_interval_days": 5.2,
+    "baseline_r0": {
+      "min": 2.5,
+      "max": 5.7
+    },
+    "secondary_attack_rate_pct": 35.0,
+    "case_fatality_rate_pct": 1.2,
+    "morphology": {
+      "shape": "spherical_crown",
+      "envelope": true,
+      "diameter_nm": 110,
+      "genome": "Positive-sense ssRNA (~30 kb)"
+    },
+    "surveillance_indicators": [
+      "Indoor crowding / cold weather",
+      "Anosmia / dry cough / hypoxia",
+      "Superspreading indoor clustering"
+    ]
+  },
+  {
+    "id": "cholera",
+    "name": "Cholera (Vibrio cholerae)",
+    "family": "Vibrionaceae",
+    "class": "Bacterial",
+    "primary_vector": "Contaminated drinking water / food",
+    "transmission_mode": "Waterborne / Fecal-oral",
+    "incubation_days": {
+      "min": 0.5,
+      "typical": 2,
+      "max": 5
+    },
+    "serial_interval_days": 4.0,
+    "baseline_r0": {
+      "min": 1.5,
+      "max": 3.8
+    },
+    "secondary_attack_rate_pct": 28.0,
+    "case_fatality_rate_pct": 3.0,
+    "morphology": {
+      "shape": "curved_rod",
+      "envelope": false,
+      "diameter_nm": 1800,
+      "genome": "Circular chromosome pair (4.0 Mb)"
+    },
+    "surveillance_indicators": [
+      "Municipal water supply contamination / flood runoff",
+      "Rice-water stools / rapid dehydration",
+      "Stool culture dark-field microscopy"
+    ]
+  },
+  {
+    "id": "influenza_a",
+    "name": "Influenza A (H1N1 / H5N1)",
+    "family": "Orthomyxoviridae",
+    "class": "Viral",
+    "primary_vector": "Human / Avian / Swine",
+    "transmission_mode": "Respiratory droplets / airborne",
+    "incubation_days": {
+      "min": 1,
+      "typical": 2,
+      "max": 4
+    },
+    "serial_interval_days": 3.4,
+    "baseline_r0": {
+      "min": 1.2,
+      "max": 2.2
+    },
+    "secondary_attack_rate_pct": 15.0,
+    "case_fatality_rate_pct": 0.5,
+    "morphology": {
+      "shape": "filamentous",
+      "envelope": true,
+      "diameter_nm": 100,
+      "genome": "Segmented negative-sense RNA (8 segments)"
+    },
+    "surveillance_indicators": [
+      "Winter temperature drops / seasonal transition",
+      "High fever, myalgia, rapid onset",
+      "Rapid antigen / multiplex PCR"
+    ]
+  },
+  {
+    "id": "nipah",
+    "name": "Nipah Virus (NiV)",
+    "family": "Paramyxoviridae",
+    "class": "Viral (Zoonotic)",
+    "primary_vector": "Pteropus fruit bats / pigs / human droplets",
+    "transmission_mode": "Zoonotic / Close contact droplets",
+    "incubation_days": {
+      "min": 4,
+      "typical": 8,
+      "max": 14
+    },
+    "serial_interval_days": 9.5,
+    "baseline_r0": {
+      "min": 0.4,
+      "max": 1.1
+    },
+    "secondary_attack_rate_pct": 10.0,
+    "case_fatality_rate_pct": 65.0,
+    "morphology": {
+      "shape": "pleomorphic",
+      "envelope": true,
+      "diameter_nm": 250,
+      "genome": "Negative-sense ssRNA (~18 kb)"
+    },
+    "surveillance_indicators": [
+      "Date palm sap season (December–May in South Asia)",
+      "Acute encephalitis / severe respiratory distress",
+      "High localized case fatality"
+    ]
+  },
+  {
+    "id": "chikungunya",
+    "name": "Chikungunya Virus (CHIKV)",
+    "family": "Togaviridae",
+    "class": "Viral",
+    "primary_vector": "Aedes aegypti / Aedes albopictus mosquitoes",
+    "transmission_mode": "Vector-borne",
+    "incubation_days": {
+      "min": 2,
+      "typical": 4,
+      "max": 12
+    },
+    "serial_interval_days": 14.0,
+    "baseline_r0": {
+      "min": 1.5,
+      "max": 3.5
+    },
+    "secondary_attack_rate_pct": 20.0,
+    "case_fatality_rate_pct": 0.1,
+    "morphology": {
+      "shape": "spherical",
+      "envelope": true,
+      "diameter_nm": 65,
+      "genome": "Positive-sense ssRNA (~12 kb)"
+    },
+    "surveillance_indicators": [
+      "High Aedes mosquito index post-rainfall",
+      "Severe debilitating polyarthralgia",
+      "IgM ELISA seroconversion"
+    ]
+  },
+  {
+    "id": "novel_pathogen_x",
+    "name": "Novel Pathogen X (Unclassified Outbreak)",
+    "family": "Unclassified Emergent",
+    "class": "Emergent Pathogen",
+    "primary_vector": "Suspected respiratory / zoonotic spillover",
+    "transmission_mode": "Aerosol droplet / Close contact",
+    "incubation_days": {
+      "min": 2,
+      "typical": 6,
+      "max": 14
+    },
+    "serial_interval_days": 7.0,
+    "baseline_r0": {
+      "min": 1.5,
+      "max": 3.0
+    },
+    "secondary_attack_rate_pct": 25.0,
+    "case_fatality_rate_pct": 5.0,
+    "morphology": {
+      "shape": "spherical",
+      "envelope": true,
+      "diameter_nm": 90,
+      "genome": "Unsequenced novel RNA/DNA pathogen"
+    },
+    "surveillance_indicators": [
+      "Atypical clusters of acute fever or respiratory distress",
+      "Rapid unseasonal caseload acceleration",
+      "Standard clinical test negativity"
+    ]
+  }
+]
