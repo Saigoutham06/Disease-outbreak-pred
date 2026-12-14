@@ -83,6 +83,7 @@ Thumbs.db
 *.log
 *.sqlite
 *.sqlite3
+*.db
 
 # Model artifacts and local checkpoints (ignore trained binaries while keeping directory via .gitkeep)
 models/*.joblib
